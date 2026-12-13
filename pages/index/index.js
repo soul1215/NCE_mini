@@ -138,17 +138,27 @@ Page({
     this.destroyAudio();
   },
 
+  // 幂等应用倍速：多处回调都调用，读回不一致才赋值，避免真机上被基础库重置为 1。
+  applyPlaybackRate(audio) {
+    const target = this.data.playbackRate;
+    const player = audio || this.audio;
+    if (!player || !Number.isFinite(target)) return false;
+    try {
+      if (player.playbackRate !== target) player.playbackRate = target;
+      return player.playbackRate === target;
+    } catch (error) {
+      return false;
+    }
+  },
+
   initAudio() {
     const audio = wx.createInnerAudioContext();
     audio.obeyMuteSwitch = false;
     audio.loop = this.data.loopMode === 'list';
-    try {
-      audio.playbackRate = this.data.playbackRate;
-    } catch (error) {
-      // 部分旧基础库不支持倍速，忽略即可
-    }
+    this.applyPlaybackRate(audio);
 
     audio.onCanplay(() => {
+      this.applyPlaybackRate();
       // canplay 会被基础库高频重复触发。若在此回调里同步 setData + seek，
       // 会形成递归更新（Maximum call stack size exceeded），导致 JS 线程卡死、
       // 所有按钮点击失效。这里改为：一次性、延时、回调内不做任何 setData。
@@ -174,16 +184,14 @@ Page({
 
     audio.onTimeUpdate(() => {
       if (!this.ready) return;
+      // 每次时间更新幂等校正一次：部分基础库在切 src / 播放中会把倍速重置为 1。
+      this.applyPlaybackRate();
       this.handleTick(audio.currentTime || 0, audio.duration || 0);
     });
 
     audio.onPlay(() => {
       // 切换 src 后部分基础库会把 playbackRate 重置为 1，播放时重新应用一次
-      try {
-        audio.playbackRate = this.data.playbackRate;
-      } catch (error) {
-        // 忽略旧基础库不支持倍速的情况
-      }
+      this.applyPlaybackRate();
       // 真机上 onCanplay 可能晚于 onPlay 或根本不触发，这里补一次时长刷新
       const duration = Number(audio.duration) || 0;
       this.setData({
@@ -379,11 +387,7 @@ Page({
     this.currentUnit = unit;
     this.audioBaseIndex = 0;
     this.audio.src = unit.audio;
-    try {
-      this.audio.playbackRate = this.data.playbackRate;
-    } catch (error) {
-      // 忽略倍速设置失败
-    }
+    this.applyPlaybackRate();
     this.ready = true;
     this.syncHighlight(0);
 
@@ -681,20 +685,36 @@ Page({
     const rate = parseFloat(event.currentTarget.dataset.rate);
     if (!Number.isFinite(rate) || CONFIG.SPEEDS.indexOf(rate) < 0) return;
 
-    if (this.audio) {
-      try {
-        this.audio.playbackRate = rate;
-      } catch (error) {
-        // 旧基础库不支持时仍保存偏好，播放时会再次尝试
-      }
-    }
+    // 先更新 data，后续各回调按新值幂等校正
     store.setValue(CONFIG.STORAGE_KEYS.SPEED, rate);
     this.setData({
       playbackRate: rate,
       speedText: rate.toFixed(1) + 'x',
       showSpeedSheet: false,
     });
-    wx.showToast({ title: '倍速 ' + rate.toFixed(1) + 'x', icon: 'none' });
+
+    const audio = this.audio;
+    let ok = true;
+    if (audio) {
+      // 播放中直接改 playbackRate 在部分机型/基础库不生效：
+      // 暂停 → 重设倍速 → 回到原位置 → 重新 play，触发 onPlay 再应用一次。
+      const wasPlaying = this.data.isPlaying;
+      const pos = audio.currentTime || 0;
+      try {
+        if (wasPlaying) audio.pause();
+        ok = this.applyPlaybackRate(audio);
+        if (wasPlaying) {
+          audio.seek(pos);
+          audio.play();
+        }
+      } catch (error) {
+        ok = false;
+      }
+    }
+    wx.showToast({
+      title: ok ? '倍速 ' + rate.toFixed(1) + 'x' : '当前微信版本不支持倍速',
+      icon: 'none',
+    });
   },
 
   toggleTheme() {
