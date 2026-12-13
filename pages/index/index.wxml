@@ -1,0 +1,169 @@
+<view class="page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <view class="header">
+    <view class="brand">
+      <text class="brand-title">新概念英语</text>
+      <text class="brand-sub">点读 · 跟读 · 中英对照</text>
+    </view>
+    <picker class="header-book-picker" mode="selector" range="{{bookOptions}}" value="{{bookIndex}}" bindchange="onBookPick">
+      <view class="book-picker">
+        <text class="book-picker-text">{{bookOptions[bookIndex]}}</text>
+        <text class="chevron">▾</text>
+      </view>
+    </picker>
+    <button class="icon-button" bindtap="toggleTheme" aria-label="切换主题">
+      {{theme === 'dark' ? '☀' : '☾'}}
+    </button>
+  </view>
+
+  <view class="meta-bar" wx:if="{{viewState === 'ready'}}">
+    <image wx:if="{{coverUrl}}" class="cover" src="{{coverUrl}}" mode="aspectFill" />
+    <view wx:else class="cover cover-placeholder">
+      <text>NCE</text>
+    </view>
+    <view class="meta-text">
+      <text class="unit-title">{{unitTitle}}</text>
+      <text class="unit-sub">{{bookLevel}} · 第 {{unitIndex + 1}} / {{units.length}} 课</text>
+    </view>
+    <view class="unit-actions">
+      <button class="mini-button" bindtap="onPrev" disabled="{{unitIndex === 0}}">‹</button>
+      <button class="list-button" bindtap="openUnitDrawer">课程</button>
+      <button class="mini-button" bindtap="onNext" disabled="{{unitIndex === units.length - 1}}">›</button>
+    </view>
+  </view>
+
+  <view wx:if="{{viewState === 'loading'}}" class="state-card">
+    <view class="spinner"></view>
+    <text class="state-title">正在加载课文</text>
+    <text class="state-desc">请稍候，马上就好。</text>
+  </view>
+
+  <view wx:elif="{{viewState === 'error'}}" class="state-card">
+    <text class="state-icon">!</text>
+    <text class="state-title">加载失败</text>
+    <text class="state-desc">{{errorText}}</text>
+    <button class="primary-button" bindtap="handleRetry">重新加载</button>
+  </view>
+
+  <view wx:elif="{{viewState === 'empty'}}" class="state-card">
+    <text class="state-icon">○</text>
+    <text class="state-title">暂无课程</text>
+    <text class="state-desc">请切换其他课本试试。</text>
+  </view>
+
+  <view wx:else class="player-card">
+    <view class="toolbar">
+      <picker mode="selector" range="{{unitOptions}}" value="{{unitIndex}}" bindchange="onUnitPick">
+        <view class="unit-picker">
+          <text class="unit-picker-text">第 {{unitIndex + 1}} 课</text>
+          <text class="chevron">▾</text>
+        </view>
+      </picker>
+      <view class="toolbar-spacer"></view>
+      <button class="tool-button" bindtap="showTranslationMenu">{{translationShort}} 译</button>
+      <button class="tool-button tool-button-loop" bindtap="showLoopMenu">{{loopLabel}}</button>
+    </view>
+
+    <scroll-view
+      class="lyrics"
+      scroll-y
+      enable-flex
+      scroll-into-view="{{activeLyricId}}"
+      scroll-with-animation
+    >
+      <view
+        wx:for="{{lyrics}}"
+        wx:key="time"
+        id="lyric-{{index}}"
+        class="lyric-line {{activeIndex === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onLyricTap"
+      >
+        <text class="lyric-index">{{index + 1}}</text>
+        <view class="lyric-body">
+          <text class="lyric-en {{translationMode === 'chinese' ? 'hidden' : ''}} {{translationMode === 'blur' && activeIndex !== index ? 'blurred' : ''}}">{{item.english}}</text>
+          <text wx:if="{{item.chinese}}" class="lyric-cn {{translationMode === 'english' ? 'hidden' : ''}} {{translationMode === 'blur' && activeIndex !== index ? 'blurred' : ''}}">{{item.chinese}}</text>
+        </view>
+      </view>
+      <view wx:if="{{lyrics.length === 0}}" class="lyrics-empty">本课暂无字幕</view>
+    </scroll-view>
+
+    <view class="player">
+      <view class="progress-row">
+        <text class="time">{{currentTimeText}}</text>
+        <slider
+          class="slider"
+          min="0"
+          max="100"
+          value="{{progressPercent}}"
+          activeColor="#4f6ef7"
+          backgroundColor="#e8ecf5"
+          block-size="16"
+          bindchanging="onProgressChanging"
+          bindchange="onProgressChange"
+        />
+        <text class="time">{{durationText}}</text>
+      </view>
+      <view class="controls">
+        <button class="round-button round-prev" bindtap="onPrev" disabled="{{unitIndex === 0}}">‹</button>
+        <button class="play-button" bindtap="togglePlay" disabled="{{playDisabled}}">
+          {{isWaiting ? '等' : (isPlaying ? 'Ⅱ' : '▶')}}
+        </button>
+        <button class="round-button round-next" bindtap="onNext" disabled="{{unitIndex === units.length - 1}}">›</button>
+        <view class="control-spacer"></view>
+        <button class="speed-button" bindtap="openSpeedSheet">{{speedText}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showUnitDrawer}}" class="drawer-mask" bindtap="closeUnitDrawer"></view>
+  <view wx:if="{{showUnitDrawer}}" class="drawer">
+    <view class="drawer-head">
+      <text class="drawer-title">课程列表</text>
+      <button class="drawer-close" bindtap="closeUnitDrawer">✕</button>
+    </view>
+    <view class="drawer-user">
+      <image wx:if="{{userAvatar}}" class="drawer-user-avatar" src="{{userAvatar}}" mode="aspectFill" />
+      <view wx:else class="drawer-user-avatar drawer-user-avatar-ph">
+        <text>{{userInitial}}</text>
+      </view>
+      <view class="drawer-user-info">
+        <text class="drawer-user-name">{{userNickName || '学习者'}}</text>
+        <text class="drawer-user-sub">{{loginEnabled ? '已登录' : '本地学习'}}</text>
+      </view>
+    </view>
+    <scroll-view class="drawer-list" scroll-y>
+      <view
+        wx:for="{{units}}"
+        wx:key="filename"
+        class="drawer-item {{index === unitIndex ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="onUnitItemTap"
+      >
+        <text class="drawer-item-index">{{index + 1}}</text>
+        <text class="drawer-item-title">{{item.title}}</text>
+      </view>
+    </scroll-view>
+    <view wx:if="{{loginEnabled}}" class="drawer-footer">
+      <button class="logout-button" bindtap="onLogout">退出登录</button>
+    </view>
+  </view>
+
+  <view wx:if="{{showSpeedSheet}}" class="sheet-mask" bindtap="closeSpeedSheet"></view>
+  <view wx:if="{{showSpeedSheet}}" class="speed-sheet">
+    <view class="sheet-head">
+      <text class="sheet-title">播放倍速</text>
+      <button class="sheet-close" bindtap="closeSpeedSheet">✕</button>
+    </view>
+    <view class="speed-grid">
+      <view
+        wx:for="{{speedOptions}}"
+        wx:key="*this"
+        class="speed-option {{item === speedText ? 'active' : ''}}"
+        data-rate="{{item}}"
+        bindtap="onSpeedTap"
+      >{{item}}</view>
+    </view>
+    <text class="sheet-hint">选择后即时生效，下次打开自动记住</text>
+  </view>
+
+</view>

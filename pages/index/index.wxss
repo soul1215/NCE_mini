@@ -1,0 +1,840 @@
+/* ============ 主题变量 ============ */
+.page {
+  --bg: #f4f6fc;
+  --card: #ffffff;
+  --text: #1c2434;
+  --sub: #8a95a9;
+  --line: #edf0f7;
+  --accent: #4f6ef7;
+  --accent-2: #7b5cff;
+  --accent-soft: #eef2ff;
+  --accent-tint: #f6f8ff;
+  --active: #fff6ea;
+  --active-line: #ff9f43;
+  --shadow: 0 8rpx 30rpx rgba(31, 54, 116, 0.07);
+  --shadow-strong: 0 12rpx 36rpx rgba(79, 110, 247, 0.28);
+  --grad: linear-gradient(135deg, #4f6ef7 0%, #7b5cff 100%);
+
+  box-sizing: border-box;
+  display: flex;
+  height: 100vh;
+  padding: 20rpx 20rpx 28rpx;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page.theme-dark {
+  --bg: #0d1119;
+  --card: #192030;
+  --text: #e8edf7;
+  --sub: #8b98ad;
+  --line: #28314a;
+  --accent: #7993ff;
+  --accent-2: #a483ff;
+  --accent-soft: #232d4a;
+  --accent-tint: #1b2336;
+  --active: #3a3020;
+  --active-line: #ffb057;
+  --shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.28);
+  --shadow-strong: 0 12rpx 36rpx rgba(121, 147, 255, 0.25);
+  --grad: linear-gradient(135deg, #3f5bd6 0%, #6a4fd6 100%);
+}
+
+button {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 28rpx;
+  line-height: 1.4;
+}
+
+button::after {
+  border: none;
+}
+
+button::after {
+  border: none;
+}
+
+/* ============ 顶部品牌头 ============ */
+.header {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  padding: 28rpx 24rpx;
+  align-items: center;
+  border-radius: 26rpx;
+  background: var(--grad);
+  box-shadow: var(--shadow-strong);
+}
+
+.header::before,
+.header::after {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+  content: '';
+}
+
+.header::before {
+  top: -90rpx;
+  right: -30rpx;
+  width: 220rpx;
+  height: 220rpx;
+}
+
+.header::after {
+  right: 110rpx;
+  bottom: -120rpx;
+  width: 180rpx;
+  height: 180rpx;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.brand {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  z-index: 1;
+  flex: 1;
+  flex-direction: column;
+}
+
+.brand-title {
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  margin-top: 6rpx;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 19rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-book-picker {
+  position: relative;
+  min-width: 0;
+  z-index: 1;
+  flex-shrink: 1;
+}
+
+.book-picker {
+  display: flex;
+  height: 60rpx;
+  flex-shrink: 0;
+  padding: 0 18rpx;
+  align-items: center;
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.17);
+}
+
+.book-picker-text {
+  max-width: 200rpx;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  margin-left: 10rpx;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 20rpx;
+}
+
+.icon-button {
+  position: relative;
+  display: flex;
+  width: 60rpx;
+  height: 60rpx;
+  margin-left: 12rpx;
+  z-index: 1;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.17);
+  color: #ffffff;
+  font-size: 28rpx;
+  justify-content: center;
+}
+
+/* ============ 课程信息条 ============ */
+.meta-bar {
+  display: flex;
+  padding: 16rpx;
+  align-items: center;
+  border-radius: 22rpx;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.cover {
+  width: 88rpx;
+  height: 116rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  background: var(--accent-soft);
+  box-shadow: 0 6rpx 18rpx rgba(0, 0, 0, 0.16);
+}
+
+.cover-placeholder {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: 22rpx;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.meta-text {
+  display: flex;
+  min-width: 0;
+  margin-left: 20rpx;
+  flex: 1;
+  flex-direction: column;
+}
+
+.unit-title {
+  overflow: hidden;
+  font-size: 28rpx;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unit-sub {
+  margin-top: 8rpx;
+  overflow: hidden;
+  color: var(--sub);
+  font-size: 20rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unit-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.mini-button,
+.list-button,
+.tool-button,
+.speed-button,
+.round-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-button {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 40rpx;
+}
+
+.list-button {
+  width: 116rpx;
+  height: 60rpx;
+  margin: 0 10rpx;
+  padding: 0;
+  border-radius: 16rpx;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.mini-button[disabled],
+.round-button[disabled] {
+  opacity: 0.38;
+}
+
+.theme-dark .mini-button[disabled],
+.theme-dark .round-button[disabled] {
+  opacity: 0.25;
+  background: var(--card);
+}
+
+/* ============ 播放器卡片 ============ */
+.player-card {
+  display: flex;
+  min-height: 0;
+  margin-top: 20rpx;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24rpx;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.toolbar {
+  display: flex;
+  padding: 14rpx 16rpx;
+  align-items: center;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.toolbar-spacer,
+.control-spacer {
+  flex: 1;
+}
+
+.unit-picker {
+  display: flex;
+  height: 60rpx;
+  flex-shrink: 0;
+  padding: 0 16rpx;
+  align-items: center;
+  border-radius: 14rpx;
+  background: var(--accent-soft);
+}
+
+.unit-picker-text {
+  max-width: 200rpx;
+  overflow: hidden;
+  color: var(--accent);
+  font-size: 23rpx;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unit-picker .chevron {
+  color: var(--accent);
+}
+
+.tool-button {
+  height: 60rpx;
+  margin-left: 12rpx;
+  padding: 0 16rpx;
+  border-radius: 14rpx;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 23rpx;
+  font-weight: 500;
+}
+
+.tool-button-loop {
+  max-width: 220rpx;
+}
+
+/* ============ 歌词列表 ============ */
+.lyrics {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 12rpx 14rpx 20rpx;
+  flex: 1;
+}
+
+.lyric-line {
+  position: relative;
+  display: flex;
+  margin-bottom: 6rpx;
+  padding: 18rpx 16rpx;
+  align-items: flex-start;
+  border-radius: 16rpx;
+}
+
+.lyric-line.active {
+  padding-left: 24rpx;
+  background: var(--active);
+}
+
+.lyric-line.active::before {
+  position: absolute;
+  top: 14rpx;
+  bottom: 14rpx;
+  left: 0;
+  width: 6rpx;
+  border-radius: 6rpx;
+  background: var(--active-line);
+  content: '';
+}
+
+.lyric-index {
+  width: 44rpx;
+  padding-top: 6rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+}
+
+.lyric-line.active .lyric-index {
+  color: var(--active-line);
+  font-weight: 700;
+}
+
+.lyric-body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lyric-en {
+  font-size: 30rpx;
+  line-height: 1.55;
+}
+
+.lyric-line.active .lyric-en {
+  font-weight: 600;
+}
+
+.lyric-cn {
+  margin-top: 8rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none;
+}
+
+.blurred {
+  filter: blur(6rpx);
+  opacity: 0.6;
+}
+
+.lyrics-empty {
+  padding: 80rpx 0;
+  color: var(--sub);
+  font-size: 26rpx;
+  text-align: center;
+}
+
+/* ============ 播放控制区 ============ */
+.player {
+  padding: 18rpx 20rpx 26rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+}
+
+.time {
+  width: 76rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  text-align: center;
+}
+
+.slider {
+  flex: 1;
+  margin: 0 6rpx;
+}
+
+.controls {
+  display: flex;
+  margin-top: 14rpx;
+  align-items: center;
+}
+
+.round-button {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 40rpx;
+}
+
+.play-button {
+  display: flex;
+  width: 100rpx;
+  height: 100rpx;
+  flex-shrink: 0;
+  margin: 0 22rpx;
+  align-items: center;
+  border-radius: 50%;
+  background: var(--grad);
+  box-shadow: var(--shadow-strong);
+  color: #ffffff;
+  font-size: 34rpx;
+  justify-content: center;
+}
+
+.play-button[disabled] {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.speed-button {
+  width: 104rpx;
+  height: 60rpx;
+  border-radius: 14rpx;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+/* ============ 状态卡片 ============ */
+.state-card {
+  display: flex;
+  min-height: 480rpx;
+  margin-top: 20rpx;
+  align-items: center;
+  border-radius: 24rpx;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.state-icon {
+  color: var(--accent);
+  font-size: 72rpx;
+  font-weight: 700;
+}
+
+.state-title {
+  margin-top: 20rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.state-desc {
+  margin-top: 12rpx;
+  padding: 0 48rpx;
+  color: var(--sub);
+  font-size: 24rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.primary-button {
+  height: 76rpx;
+  margin-top: 32rpx;
+  padding: 0 44rpx;
+  border-radius: 18rpx;
+  background: var(--grad);
+  box-shadow: var(--shadow-strong);
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 76rpx;
+}
+
+.spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border: 8rpx solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============ 课程抽屉 ============ */
+.drawer-mask,
+.sheet-mask {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(12, 18, 32, 0.48);
+}
+
+.drawer {
+  position: fixed;
+  z-index: 11;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  width: 610rpx;
+  padding: 40rpx 0 32rpx;
+  flex-direction: column;
+  border-radius: 30rpx 0 0 30rpx;
+  background: var(--card);
+  box-shadow: -10rpx 0 50rpx rgba(0, 0, 0, 0.18);
+}
+
+.drawer-head {
+  display: flex;
+  padding: 0 32rpx 24rpx;
+  align-items: center;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.drawer-title {
+  flex: 1;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.drawer-close {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 26rpx;
+}
+
+.drawer-user {
+  display: flex;
+  margin: 0 32rpx 20rpx;
+  padding: 20rpx;
+  align-items: center;
+  border-radius: 18rpx;
+  background: var(--accent-soft);
+}
+
+.drawer-user-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  flex-shrink: 0;
+  border: 3rpx solid var(--card);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow);
+}
+
+.drawer-user-avatar-ph {
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  font-size: 36rpx;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.drawer-user-info {
+  display: flex;
+  min-width: 0;
+  margin-left: 20rpx;
+  flex: 1;
+  flex-direction: column;
+}
+
+.drawer-user-name {
+  overflow: hidden;
+  font-size: 28rpx;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-user-sub {
+  margin-top: 6rpx;
+  color: var(--sub);
+  font-size: 20rpx;
+}
+
+.drawer-list {
+  min-height: 0;
+  flex: 1;
+}
+
+.drawer-footer {
+  padding: 16rpx 32rpx 8rpx;
+  border-top: 1rpx solid var(--line);
+}
+
+.logout-button {
+  width: 100% !important;
+  height: 80rpx;
+  border: 1rpx solid #e05a5a;
+  border-radius: 18rpx;
+  background: transparent;
+  color: #e05a5a;
+  font-size: 26rpx;
+  font-weight: 500;
+  line-height: 80rpx;
+}
+
+.drawer-item {
+  display: flex;
+  margin: 8rpx 16rpx;
+  padding: 22rpx 20rpx;
+  align-items: center;
+  border-radius: 16rpx;
+}
+
+.drawer-item.active {
+  background: var(--accent-soft);
+}
+
+.drawer-item-index {
+  width: 56rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+}
+
+.drawer-item.active .drawer-item-index {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.drawer-item-title {
+  flex: 1;
+  font-size: 26rpx;
+}
+
+.drawer-item.active .drawer-item-title {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============ 倍速面板 ============ */
+.sheet-mask {
+  z-index: 20;
+}
+
+.speed-sheet {
+  position: fixed;
+  z-index: 21;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: 44rpx 32rpx 56rpx;
+  border-radius: 32rpx 32rpx 0 0;
+  background: var(--card);
+  box-shadow: 0 -10rpx 50rpx rgba(0, 0, 0, 0.18);
+}
+
+.speed-sheet::before {
+  position: absolute;
+  top: 18rpx;
+  left: 50%;
+  width: 68rpx;
+  height: 8rpx;
+  margin-left: -34rpx;
+  border-radius: 8rpx;
+  background: var(--line);
+  content: '';
+}
+
+.sheet-head {
+  display: flex;
+  margin-bottom: 24rpx;
+  align-items: center;
+}
+
+.sheet-title {
+  flex: 1;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.sheet-close {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 26rpx;
+}
+
+.speed-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -8rpx;
+}
+
+.speed-option {
+  box-sizing: border-box;
+  display: flex;
+  width: calc(25% - 16rpx);
+  height: 84rpx;
+  margin: 8rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: var(--accent-tint);
+  color: var(--text);
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.speed-option.active {
+  background: var(--grad);
+  box-shadow: var(--shadow-strong);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.sheet-hint {
+  display: block;
+  margin-top: 26rpx;
+  color: var(--sub);
+  font-size: 22rpx;
+  text-align: center;
+}
+
+/* ============ 覆盖微信 button 默认 width:100%（按组件精确指定） ============ */
+.icon-button,
+.mini-button {
+  width: 60rpx !important;
+}
+
+.list-button {
+  width: 116rpx !important;
+}
+
+.tool-button {
+  width: 120rpx !important;
+}
+
+.tool-button-loop {
+  width: 160rpx !important;
+}
+
+.speed-button {
+  width: 104rpx !important;
+}
+
+.round-button {
+  width: 68rpx !important;
+}
+
+.play-button {
+  width: 100rpx !important;
+}
+
+.drawer-close {
+  width: 60rpx !important;
+}
+
+.sheet-close {
+  width: 56rpx !important;
+}
+
+.primary-button {
+  width: 260rpx !important;
+}

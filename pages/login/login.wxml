@@ -1,0 +1,74 @@
+<view class="login-page {{theme === 'dark' ? 'theme-dark' : ''}}">
+  <view class="hero">
+    <view class="hero-deco hero-deco-a"></view>
+    <view class="hero-deco hero-deco-b"></view>
+    <view class="logo-badge">NCE</view>
+    <text class="hero-title">新概念英语点读</text>
+    <text class="hero-sub">点读 · 跟读 · 中英对照 · 全程陪伴</text>
+  </view>
+
+  <view class="login-card">
+    <text class="card-title">微信登录</text>
+    <text class="card-desc">使用微信身份一键登录，开始学习</text>
+
+    <view class="wx-badge">
+      <view class="wx-icon">微</view>
+      <text class="wx-badge-text">通过微信 openID 安全识别你的身份</text>
+    </view>
+
+    <button
+      class="submit-button {{agreeTerms && !loggingIn && configured ? '' : 'disabled'}}"
+      bindtap="onLogin"
+      loading="{{loggingIn}}"
+      disabled="{{loggingIn}}"
+    >
+      {{loggingIn ? '正在登录…' : '微信一键登录'}}
+    </button>
+
+    <view wx:if="{{loginError}}" class="login-error">{{loginError}}</view>
+
+    <view wx:if="{{!configured}}" class="config-tip">
+      请先在 utils/api.js 填写服务器地址，并在服务端填写 AppSecret。
+    </view>
+
+    <view class="optional-block">
+      <text class="optional-title">完善资料（选填，仅本机展示）</text>
+      <view class="optional-row">
+        <button
+          class="avatar-button"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+          aria-label="选择微信头像"
+        >
+          <image wx:if="{{avatarUrl}}" class="avatar" src="{{avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="avatar avatar-placeholder">
+            <text class="avatar-plus">＋</text>
+          </view>
+        </button>
+        <view class="field">
+          <input
+            class="nickname-input"
+            type="nickname"
+            value="{{nickName}}"
+            bindinput="onNicknameInput"
+            placeholder="点击使用微信昵称"
+            placeholder-class="input-placeholder"
+            maxlength="20"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="agreement" bindtap="onAgreeToggle">
+      <view class="checkbox {{agreeTerms ? 'checked' : ''}}">
+        <text wx:if="{{agreeTerms}}" class="check-mark">✓</text>
+      </view>
+      <view class="agreement-text">
+        <text>我已阅读并同意</text>
+        <text class="agreement-link" catchtap="onOpenPrivacy">《隐私说明》</text>
+      </view>
+    </view>
+
+    <text class="privacy-note">登录凭证由服务器安全保存，头像昵称仅存本机</text>
+  </view>
+</view>
