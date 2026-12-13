@@ -14,6 +14,9 @@
 // 只有 gcore.jsdelivr.net 对 mp3 直接返回 200 不跳转，故统一用它，全部资源同域。
 // 后台合法域名只需：https://gcore.jsdelivr.net（request 与 downloadFile 两栏都加）
 const GITHUB_BASE = 'https://gcore.jsdelivr.net/gh/soul1215/NCE@main/NCE-audio';
+// 备用线路：同样直出 mp3、不 301 跳转。真机上 gcore 不可达时自动切换。
+// 后台 downloadFile 合法域名需要把这两个域名都加上。
+const FALLBACK_BASE = 'https://testingcf.jsdelivr.net/gh/soul1215/NCE@main/NCE-audio';
 
 // key 同时用作仓库中的课本目录名（与原项目 NCE-audio 目录一致）
 const BOOKS = [
@@ -77,4 +80,4 @@ function fileUrl(dir, filename, ext) {
   return dir + '/' + encodeURIComponent(filename) + (ext || '');
 }
 
-module.exports = { BOOKS, CONFIG, GITHUB_BASE, fileUrl };
+module.exports = { BOOKS, CONFIG, GITHUB_BASE, FALLBACK_BASE, fileUrl };

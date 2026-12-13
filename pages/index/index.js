@@ -1,4 +1,5 @@
-const { BOOKS, CONFIG, fileUrl } = require('../../utils/catalog.js');
+const { BOOKS, CONFIG, fileUrl, GITHUB_BASE, FALLBACK_BASE } = require('../../utils/catalog.js');
+const LOCAL = require('../../utils/localCatalog.js');
 const LRC = require('../../utils/lrc.js');
 const store = require('../../utils/store.js');
 const auth = require('../../utils/auth.js');
@@ -204,8 +205,19 @@ Page({
       // 不要把 playDisabled 永久置为 true：否则本次加载失败后按钮再也点不动。
       // 保留可点状态，让用户能重试播放或切换课程。
       this.setData({ isPlaying: false });
-      wx.showToast({ title: '音频加载失败，请重试', icon: 'none' });
       console.warn('inner audio error', error);
+
+      // 主线路不通时自动切到备用 CDN（需后台把该域名加入 downloadFile 合法域名）。
+      if (this.audioBaseIndex === 0 && this.currentUnit) {
+        this.audioBaseIndex = 1;
+        const alt = FALLBACK_BASE + this.currentUnit.audio.slice(GITHUB_BASE.length);
+        this.currentUnit = Object.assign({}, this.currentUnit, { audio: alt });
+        this.audio.src = alt;
+        this.audio.play();
+        wx.showToast({ title: '已切换备用线路', icon: 'none' });
+        return;
+      }
+      wx.showToast({ title: '音频加载失败，请重试', icon: 'none' });
     });
 
     this.audio = audio;
@@ -256,48 +268,41 @@ Page({
       progressPercent: 0,
     });
 
-    wx.request({
-      url: book.path + '/book.json',
-      method: 'GET',
-      timeout: 15000,
-      success: (res) => {
-        if (res.statusCode !== 200 || !res.data || !Array.isArray(res.data.units)) {
-          this.setData({ viewState: 'error', errorText: '课本配置加载失败' });
-          return;
-        }
+    // 课程目录与字幕已内置到小程序包，首页不再依赖 wx.request。
+    // 只有音频仍从 GitHub（jsDelivr）远程加载，真机上不再依赖 request 合法域名。
+    const data = LOCAL.books[bookKey];
+    if (!data || !Array.isArray(data.units)) {
+      this.setData({ viewState: 'error', errorText: '课本配置缺失' });
+      return;
+    }
 
-        const units = res.data.units
-          .filter((unit) => unit && unit.filename)
-          .map((unit, index) => ({
-            filename: unit.filename,
-            title: unit.title || 'Unit ' + (index + 1),
-            audio: fileUrl(book.path, unit.filename, '.mp3'),
-            lrc: fileUrl(book.path, unit.filename, '.lrc'),
-          }));
+    const units = data.units
+      .filter((unit) => unit && unit.filename)
+      .map((unit, index) => ({
+        filename: unit.filename,
+        title: unit.title || 'Unit ' + (index + 1),
+        audio: fileUrl(book.path, unit.filename, '.mp3'),
+        lrc: fileUrl(book.path, unit.filename, '.lrc'),
+      }));
 
-        if (!units.length) {
-          this.setData({ viewState: 'empty' });
-          return;
-        }
+    if (!units.length) {
+      this.setData({ viewState: 'empty' });
+      return;
+    }
 
-        this.bookPath = book.path;
-        this.setData({
-          viewState: 'ready',
-          units,
-          unitOptions: units.map((unit) => unit.title),
-          bookName: res.data.name || book.title,
-          bookLevel: res.data.level || book.key,
-          coverUrl: res.data.cover ? fileUrl(book.path, res.data.cover) : '',
-        });
-
-        const savedIndex = Number(store.getValue('nce_unit_' + bookKey, 0)) || 0;
-        const safeIndex = Math.min(Math.max(savedIndex, 0), units.length - 1);
-        this.loadUnit(restoreUnit ? safeIndex : 0);
-      },
-      fail: () => {
-        this.setData({ viewState: 'error', errorText: '网络请求失败，请检查域名配置后重试' });
-      },
+    this.bookPath = book.path;
+    this.setData({
+      viewState: 'ready',
+      units,
+      unitOptions: units.map((unit) => unit.title),
+      bookName: data.name || book.title,
+      bookLevel: data.level || book.key,
+      coverUrl: data.cover ? fileUrl(book.path, data.cover) : '',
     });
+
+    const savedIndex = Number(store.getValue('nce_unit_' + bookKey, 0)) || 0;
+    const safeIndex = Math.min(Math.max(savedIndex, 0), units.length - 1);
+    this.loadUnit(restoreUnit ? safeIndex : 0);
   },
 
   loadUnit(index) {
@@ -334,6 +339,17 @@ Page({
       return;
     }
 
+    // 内置字幕：命中即直接解析，完全不发网络请求。
+    const localKey = this.data.bookKey + '/' + unit.filename;
+    const localLrc = LOCAL.lrc[localKey];
+    if (localLrc) {
+      const lyrics = LRC.parse(localLrc, CONFIG.TIME_OFFSET);
+      this.lrcCache[unit.lrc] = lyrics;
+      this.applyLyrics(lyrics, index, unit, loadId);
+      return;
+    }
+
+    // 兜底：万一内置数据缺失，仍可远程拉取；失败也必须放行播放按钮。
     wx.request({
       url: unit.lrc,
       method: 'GET',
@@ -341,17 +357,14 @@ Page({
       timeout: 15000,
       success: (res) => {
         if (loadId !== this.loadId) return;
-        if (res.statusCode !== 200 || typeof res.data !== 'string') {
-          wx.showToast({ title: '字幕加载失败', icon: 'none' });
-          return;
-        }
-        const lyrics = LRC.parse(res.data, CONFIG.TIME_OFFSET);
+        const text = res.statusCode === 200 && typeof res.data === 'string' ? res.data : '';
+        const lyrics = text ? LRC.parse(text, CONFIG.TIME_OFFSET) : [];
         this.lrcCache[unit.lrc] = lyrics;
         this.applyLyrics(lyrics, index, unit, loadId);
       },
       fail: () => {
         if (loadId !== this.loadId) return;
-        wx.showToast({ title: '字幕加载失败', icon: 'none' });
+        this.applyLyrics([], index, unit, loadId);
       },
     });
   },
@@ -363,6 +376,8 @@ Page({
     // 字幕就绪即视为可播放：不再依赖 onCanplay 解锁按钮，
     // 这样即使真机上音频元数据迟迟不来，点读和播放也能立即响应。
     this.setData({ lyrics, playDisabled: false });
+    this.currentUnit = unit;
+    this.audioBaseIndex = 0;
     this.audio.src = unit.audio;
     try {
       this.audio.playbackRate = this.data.playbackRate;
