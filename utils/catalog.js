@@ -10,8 +10,9 @@
 // 国内推荐 jsDelivr（更稳）；分支不是 main 就把 main 换成实际分支名（如 master）。
 // 你的 GitHub 仓库音频根地址（jsDelivr CDN 形式，指向 NCE-audio 目录）
 // 原地址：https://github.com/soul1215/NCE/tree/main/NCE-audio
-// 若 jsDelivr 访问不稳，可改用 raw：https://raw.githubusercontent.com/soul1215/NCE/main/NCE-audio
-const GITHUB_BASE = 'https://cdn.jsdelivr.net/gh/soul1215/NCE@main/NCE-audio';
+// 注意：cdn.jsdelivr.net 主域名在国内访问不稳定，改用官方 fastly 备用节点（实测稳定）。
+// 合法域名需添加：https://fastly.jsdelivr.net 和 https://raw.githubusercontent.com
+const GITHUB_BASE = 'https://fastly.jsdelivr.net/gh/soul1215/NCE@main/NCE-audio';
 
 // key 同时用作仓库中的课本目录名（与原项目 NCE-audio 目录一致）
 const BOOKS = [
